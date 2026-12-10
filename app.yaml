@@ -1,0 +1,57 @@
+kind: wasmer.io/App.v0
+# Disesuaikan dari permintaan user (owner=Wasmer, app=PeminjamanAlat).
+# Catatan: Wasmer mensyaratkan nama app lowercase/slug. Jika deploy ditolak karena format nama,
+# gunakan: name: peminjaman-alat
+owner: afrilelo111-stack
+name: peminjaman-alat
+package: .
+
+# Laravel di balik PHP built-in server: aman pakai single concurrency.
+scaling:
+  mode: single_concurrency
+
+# Wasmer Managed MySQL (opsi 1A) saat ini tersedia di region ini.
+locality:
+  regions:
+    - fr-roub1
+
+capabilities:
+  database:
+    engine: mysql
+
+# Volume untuk persistensi UPLOAD saja (gambar alat & bukti pengembalian).
+# Jangan mount seluruh /app/storage karena akan menimpa folder framework/cache/views bawaan image.
+volumes:
+  - name: alat_uploads
+    mount: /app/storage/app/public
+
+env:
+  APP_NAME: "Peminjaman Alat 3.0"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  # GANTI ke URL final Wasmer setelah deploy.
+  APP_URL: "https://peminjaman-alat-wasmer.wasmer.app"
+
+  APP_LOCALE: "id"
+  APP_FALLBACK_LOCALE: "en"
+  APP_FAKER_LOCALE: "id_ID"
+
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "warning"
+
+  DB_CONNECTION: "mysql"
+  # DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD akan diinjeksi otomatis
+  # oleh Wasmer Managed MySQL (capabilities.database).
+  # PENTING: Laravel memakai DB_DATABASE (bukan DB_NAME). Saat setup, set secret/env:
+  # DB_DATABASE=<nilai yang sama dengan DB_NAME dari Wasmer>.
+
+  SESSION_DRIVER: "database"
+  SESSION_LIFETIME: "120"
+  SESSION_ENCRYPT: "false"
+
+  CACHE_STORE: "database"
+  QUEUE_CONNECTION: "sync"
+  FILESYSTEM_DISK: "public"
+
+  # WAJIB diisi via Wasmer Secrets/Dashboard (JANGAN commit nilai nyata):
+  # APP_KEY=base64:...
